@@ -1,0 +1,23 @@
+<!-- public/oauth-success.html -->
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>OAuth Success</title>
+</head>
+<body>
+  <h3>OAuth success — redirecting...</h3>
+  <script>
+    // read tokens from URL and forward them to main index page
+    const url = new URL(window.location.href);
+    const access = url.searchParams.get('access_token');
+    const refresh = url.searchParams.get('refresh_token');
+    if (access && refresh) {
+      // send tokens to index.html as query params and redirect
+      window.location.href = `/index.html?access_token=${encodeURIComponent(access)}&refresh_token=${encodeURIComponent(refresh)}`;
+    } else {
+      document.body.innerHTML = '<p>Missing tokens in query string.</p>';
+    }
+  </script>
+</body>
+</html>

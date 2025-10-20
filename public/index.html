@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Authorization System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #01ffea 0%, #01f82b 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: #667eea;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background 0.3s;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            background: #5568d3;
+        }
+
+        .btn-google {
+            background: #db4437;
+        }
+
+        .btn-google:hover {
+            background: #c23321;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .user-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .user-info h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .user-info p {
+            margin: 5px 0;
+            color: #333;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-admin {
+            background: #dc3545;
+            color: white;
+        }
+
+        .badge-doctor {
+            background: #007bff;
+            color: white;
+        }
+
+        .badge-nurse {
+            background: #28a745;
+            color: white;
+        }
+
+        .badge-patient {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .records-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .record-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .record-item h4 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .record-item p {
+            color: #666;
+            font-size: 14px;
+            margin: 3px 0;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .test-credentials {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            border: 1px solid #ffc107;
+        }
+
+        .test-credentials h4 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+
+        .test-credentials ul {
+            list-style: none;
+            color: #856404;
+        }
+
+        .test-credentials li {
+            padding: 5px 0;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏥 Hospital Authorization System</h1>
+            <p>Demonstrating JWT, OAuth 2.0, RBAC, and ABAC</p>
+        </div>
+
+        <div id="auth-section">
+            <div class="main-content">
+                <!-- Login Section -->
+                <div class="card">
+                    <h2>🔐 Login (JWT)</h2>
+                    
+                    <div class="test-credentials">
+                        <h4>Test Credentials:</h4>
+                        <ul>
+                            <li><strong>Admin:</strong> admin / admin123</li>
+                            <li><strong>Doctor:</strong> dr.smith / user123</li>
+                            <li><strong>Nurse:</strong> nurse.mary / user123</li>
+                            <li><strong>Patient:</strong> patient.john / user123</li>
+                        </ul>
+                    </div>
+
+                    <div id="login-message"></div>
+                    
+                    <form id="login-form">
+                        <div class="form-group">
+                            <label for="login-username">Username</label>
+                            <input type="text" id="login-username" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="login-password">Password</label>
+                            <input type="password" id="login-password" required>
+                        </div>
+                        <button type="submit" class="btn">Login with JWT</button>
+                    </form>
+
+                    <button onclick="loginWithGoogle()" class="btn btn-google">
+                        🔑 Login with Google OAuth 2.0
+                    </button>
+                </div>
+
+                <!-- Register Section -->
+                <div class="card">
+                    <h2>📝 Register New User</h2>
+                    <div id="register-message"></div>
+                    
+                    <form id="register-form">
+                        <div class="form-group">
+                            <label for="reg-username">Username</label>
+                            <input type="text" id="reg-username" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-email">Email</label>
+                            <input type="email" id="reg-email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-password">Password</label>
+                            <input type="password" id="reg-password" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-role">Role</label>
+                            <select id="reg-role">
+                                <option value="patient">Patient</option>
+                                <option value="nurse">Nurse</option>
+                                <option value="doctor">Doctor</option>
+                                <option value="admin">Admin</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-department">Department</label>
+                            <select id="reg-department">
+                                <option value="Cardiology">Cardiology</option>
+                                <option value="Neurology">Neurology</option>
+                                <option value="Pediatrics">Pediatrics</option>
+                                <option value="Orthopedics">Orthopedics</option>
+                                <option value="Administration">Administration</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn">Register</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard (shown after login) -->
+        <div id="dashboard-section" class="hidden">
+            <div class="card" style="margin-bottom: 20px;">
+                <div id="user-info"></div>
+                <button onclick="logout()" class="btn btn-secondary">Logout</button>
+            </div>
+
+            <div class="main-content">
+                <!-- Medical Records -->
+                <div class="card">
+                    <h2>📋 Medical Records</h2>
+                    <div id="records-message"></div>
+                    <button onclick="loadMedicalRecords()" class="btn" style="margin-bottom: 15px;">
+                        Refresh Records
+                    </button>
+                    <div id="records-list" class="records-list"></div>
+                </div>
+
+                <!-- Create Medical Record -->
+                <div class="card">
+                    <h2>➕ Create Medical Record</h2>
+                    <div id="create-record-message"></div>
+                    
+                    <form id="create-record-form">
+                        <div class="form-group">
+                            <label for="patient-name">Patient Username</label>
+                            <input type="text" id="patient-name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="department">Department</label>
+                            <select id="department">
+                                <option value="Cardiology">Cardiology</option>
+                                <option value="Neurology">Neurology</option>
+                                <option value="Pediatrics">Pediatrics</option>
+                                <option value="Orthopedics">Orthopedics</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="diagnosis">Diagnosis</label>
+                            <textarea id="diagnosis" rows="3" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="treatment">Treatment</label>
+                            <textarea id="treatment" rows="3" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="classification">Classification</label>
+                            <select id="classification">
+                                <option value="public">Public</option>
+                                <option value="confidential">Confidential</option>
+                                <option value="secret">Secret</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn">Create Record</button>
+                    </form>
+                </div>
+
+                <!-- Appointments -->
+                <div class="card">
+                    <h2>📅 My Appointments</h2>
+                    <div id="appointments-message"></div>
+                    <button onclick="loadAppointments()" class="btn" style="margin-bottom: 15px;">
+                        Refresh Appointments
+                    </button>
+                    <div id="appointments-list" class="records-list"></div>
+                </div>
+
+                <!-- Create Appointment -->
+                <div class="card">
+                    <h2>➕ Book Appointment</h2>
+                    <div id="create-appointment-message"></div>
+                    
+                    <form id="create-appointment-form">
+                        <div class="form-group">
+                            <label for="doctor-name">Doctor Username</label>
+                            <input type="text" id="doctor-name" placeholder="e.g., dr.smith" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="appointment-date">Date</label>
+                            <input type="date" id="appointment-date" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="appointment-time">Time</label>
+                            <input type="time" id="appointment-time" required>
+                        </div>
+                        <button type="submit" class="btn">Book Appointment</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000';
+        let accessToken = null;
+        let refreshToken = null;
+        let currentUser = null;
+
+        // Check if logged in from OAuth
+        window.onload = () => {
+            const params = new URLSearchParams(window.location.search);
+            const token = params.get('access_token');
+            const refresh = params.get('refresh_token');
+            
+            if (token && refresh) {
+                accessToken = token;
+                refreshToken = refresh;
+                loadUserInfo();
+                showDashboard();
+                // Clean URL
+                window.history.replaceState({}, document.title, "/");
+            }
+        };
+
+        // Login Form
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const username = document.getElementById('login-username').value;
+            const password = document.getElementById('login-password').value;
+            
+            try {
+                const response = await fetch(`${API_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    accessToken = data.accessToken;
+                    refreshToken = data.refreshToken;
+                    currentUser = data.user;
+                    showMessage('login-message', 'Login successful!', 'success');
+                    setTimeout(() => {
+                        showDashboard();
+                        loadMedicalRecords();
+                        loadAppointments();
+                    }, 1000);
+                } else {
+                    showMessage('login-message', data.message || 'Login failed', 'error');
+                }
+            } catch (error) {
+                showMessage('login-message', 'Error: ' + error.message, 'error');
+            }
+        });
+
+        // Register Form
+        document.getElementById('register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const username = document.getElementById('reg-username').value;
+            const email = document.getElementById('reg-email').value;
+            const password = document.getElementById('reg-password').value;
+            const role = document.getElementById('reg-role').value;
+            const department = document.getElementById('reg-department').value;
+            
+            try {
+                const response = await fetch(`${API_URL}/auth/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username, email, password, role, department })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showMessage('register-message', 'Registration successful! You can now login.', 'success');
+                    document.getElementById('register-form').reset();
+                } else {
+                    showMessage('register-message', data.message || 'Registration failed', 'error');
+                }
+            } catch (error) {
+                showMessage('register-message', 'Error: ' + error.message, 'error');
+            }
+        });
+
+        // Create Medical Record Form
+        document.getElementById('create-record-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const patientName = document.getElementById('patient-name').value;
+            const department = document.getElementById('department').value;
+            const diagnosis = document.getElementById('diagnosis').value;
+            const treatment = document.getElementById('treatment').value;
+            const classification = document.getElementById('classification').value;
+            
+            try {
+                const response = await fetch(`${API_URL}/api/medical-records`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${accessToken}`
+                    },
+                    body: JSON.stringify({ patientName, department, diagnosis, treatment, classification })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showMessage('create-record-message', 'Medical record created successfully!', 'success');
+                    document.getElementById('create-record-form').reset();
+                    loadMedicalRecords();
+                } else {
+                    showMessage('create-record-message', data.message || 'Failed to create record', 'error');
+                }
+            } catch (error) {
+                showMessage('create-record-message', 'Error: ' + error.message, 'error');
+            }
+        });
+
+        // Create Appointment Form
+        document.getElementById('create-appointment-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const doctorName = document.getElementById('doctor-name').value;
+            const date = document.getElementById('appointment-date').value;
+            const time = document.getElementById('appointment-time').value;
+            
+            try {
+                const response = await fetch(`${API_URL}/api/appointments`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${accessToken}`
+                    },
+                    body: JSON.stringify({ doctorName, date, time })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showMessage('create-appointment-message', 'Appointment booked successfully!', 'success');
+                    document.getElementById('create-appointment-form').reset();
+                    loadAppointments();
+                } else {
+                    showMessage('create-appointment-message', data.message || 'Failed to book appointment', 'error');
+                }
+            } catch (error) {
+                showMessage('create-appointment-message', 'Error: ' + error.message, 'error');
+            }
+        });
+
+        // Load Medical Records
+        async function loadMedicalRecords() {
+            try {
+                const response = await fetch(`${API_URL}/api/medical-records`, {
+                    headers: {
+                        'Authorization': `Bearer ${accessToken}`
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    const recordsList = document.getElementById('records-list');
+                    
+                    if (data.records.length === 0) {
+                        recordsList.innerHTML = '<p style="color: #666;">No medical records found.</p>';
+                    } else {
+                        recordsList.innerHTML = data.records.map(record => `
+                            <div class="record-item">
+                                <h4>Patient: ${record.patientName}</h4>
+                                <p><strong>Department:</strong> ${record.department}</p>
+                                <p><strong>Doctor:</strong> ${record.assignedDoctor}</p>
+                                <p><strong>Diagnosis:</strong> ${record.diagnosis}</p>
+                                <p><strong>Treatment:</strong> ${record.treatment}</p>
+                                <p><strong>Classification:</strong> <span class="badge">${record.classification}</span></p>
+                                <p style="font-size: 12px; color: #999;">Created by: ${record.createdBy}</p>
+                            </div>
+                        `).join('');
+                    }
+                    
+                    showMessage('records-message', `Loaded ${data.total} record(s)`, 'success');
+                } else {
+                    showMessage('records-message', data.message || 'Failed to load records', 'error');
+                }
+            } catch (error) {
+                showMessage('records-message', 'Error: ' + error.message, 'error');
+            }
+        }
+
+        // Load Appointments
+        async function loadAppointments() {
+            try {
+                const response = await fetch(`${API_URL}/api/appointments`, {
+                    headers: {
+                        'Authorization': `Bearer ${accessToken}`
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    const appointmentsList = document.getElementById('appointments-list');
+                    
+                    if (data.appointments.length === 0) {
+                        appointmentsList.innerHTML = '<p style="color: #666;">No appointments found.</p>';
+                    } else {
+                        appointmentsList.innerHTML = data.appointments.map(apt => `
+                            <div class="record-item">
+                                <h4>${apt.patientName} → ${apt.doctorName}</h4>
+                                <p><strong>Department:</strong> ${apt.department}</p>
+                                <p><strong>Date:</strong> ${apt.date}</p>
+                                <p><strong>Time:</strong> ${apt.time}</p>
+                                <p><strong>Status:</strong> <span class="badge">${apt.status}</span></p>
+                            </div>
+                        `).join('');
+                    }
+                    
+                    showMessage('appointments-message', `Loaded ${data.total} appointment(s)`, 'success');
+                } else {
+                    showMessage('appointments-message', data.message || 'Failed to load appointments', 'error');
+                }
+            } catch (error) {
+                showMessage('appointments-message', 'Error: ' + error.message, 'error');
+            }
+        }
+
+        // Google OAuth Login
+        function loginWithGoogle() {
+            window.location.href = `${API_URL}/auth/google`;
+        }
+
+        // Load User Info
+        function loadUserInfo() {
+            if (currentUser) {
+                displayUserInfo();
+            }
+        }
+
+        // Display User Info
+        function displayUserInfo() {
+            const userInfo = document.getElementById('user-info');
+            const roleBadge = `badge-${currentUser.role}`;
+            
+            userInfo.innerHTML = `
+                <div class="user-info">
+                    <h3>Welcome, ${currentUser.username}!</h3>
+                    <p><strong>Role:</strong> <span class="badge ${roleBadge}">${currentUser.role}</span></p>
+                    <p><strong>Email:</strong> ${currentUser.email}</p>
+                    <p><strong>Department:</strong> ${currentUser.attributes.department || 'N/A'}</p>
+                    <p><strong>Clearance Level:</strong> ${currentUser.attributes.clearanceLevel}</p>
+                </div>
+            `;
+        }
+
+        // Logout
+        function logout() {
+            fetch(`${API_URL}/auth/logout`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ refreshToken })
+            });
+            
+            accessToken = null;
+            refreshToken = null;
+            currentUser = null;
+            
+            document.getElementById('dashboard-section').classList.add('hidden');
+            document.getElementById('auth-section').classList.remove('hidden');
+        }
+
+        // Show Dashboard
+        function showDashboard() {
+            document.getElementById('auth-section').classList.add('hidden');
+            document.getElementById('dashboard-section').classList.remove('hidden');
+            displayUserInfo();
+        }
+
+        // Show Message
+        function showMessage(elementId, message, type) {
+            const element = document.getElementById(elementId);
+            element.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+            setTimeout(() => {
+                element.innerHTML = '';
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
